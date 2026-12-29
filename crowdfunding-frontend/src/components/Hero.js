@@ -12,7 +12,7 @@ export default function Hero() {
         </div>
       </div>
       <div className="hero-art">
-        <img src="/launch.webp" alt="" width="1536" height="1024" fetchPriority="high" />
+        <img src={process.env.PUBLIC_URL + '/launch.webp'} alt="" width="1536" height="1024" fetchPriority="high" />
       </div>
     </section>
   );
