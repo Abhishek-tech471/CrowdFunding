@@ -1,13 +1,40 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+@import '@fontsource-variable/dm-sans/wght.css';
+@import '@fontsource/instrument-serif/latin-400-italic.css';
+
+:root {
+  --paper: #fbfaf7;
+  --ink: #191916;
+  --muted: #676660;
+  --line: #e2e0da;
+  --orange: #f64b16;
+  --burnt: #db3908;
+  --green: #168054;
+  --radius: 20px;
+  font-family: 'DM Sans Variable', Arial, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+* { box-sizing: border-box; }
+body, h1, h2, h3, p, dl, dd, fieldset { margin: 0; }
+body { min-width: 320px; }
+h1, h2, h3 { line-height: 1.12; letter-spacing: -.045em; font-weight: 650; }
+h1 { font-size: clamp(40px, 4.4vw, 64px); }
+h2 { font-size: clamp(30px, 2.8vw, 42px); }
+h3 { font-size: 23px; }
+p { line-height: 1.6; color: var(--muted); }
+a { text-decoration: none; color: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button, select, summary { cursor: pointer; }
+button { border: 0; background: none; padding: 0; }
+button:disabled { cursor: default; opacity: .58; }
+input, textarea, select { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+input::placeholder, textarea::placeholder { color: #898881; }
+textarea { resize: vertical; }
+svg { flex: none; stroke-width: 1.85; }
+:focus-visible { outline: 3px solid #2765a7; outline-offset: 4px; }
+::selection { background: #ffceac; color: #21190e; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::after, *::before { transition: none !important; animation: none !important; }
 }

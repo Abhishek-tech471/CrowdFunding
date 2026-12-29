@@ -1,96 +1,86 @@
-import React, { useEffect, useState } from 'react';
-import contract from '../utils/contract';
-import web3 from '../utils/web3';
-import FundProject from './FundProject';
-import ClaimFunds from './ClaimFund';
-import Refund from './Refund';
+import { useState } from 'react';
+import { ArrowRight, ArrowUpRight, Plus, RefreshCw, Search, X } from 'lucide-react';
 import ProjectCard from './ProjectCard';
+import { projectStatus } from '../utils/projects';
 
-const ProjectList = () => {
-  const [projects, setProjects] = useState([]);
-  const [accounts, setAccounts] = useState([]);
+const featuredIds = [7, 8, 9];
 
-  const loadProjects = async () => {
-    try {
-      const projectCount = await contract.methods.projectCount().call();
-      const projectsArray = [];
-
-      for (let i = 1; i <= Number(projectCount); i++) {
-        const project = await contract.methods.projects(i).call();
-
-        projectsArray.push({
-          id: i,
-          creator: project.creator.toLowerCase(),
-          title: project.title,
-          description: project.description,
-          goalAmount: parseFloat(web3.utils.fromWei(project.goalAmount, 'ether')),
-          amountRaised: parseFloat(web3.utils.fromWei(project.amountRaised, 'ether')),
-          deadline: new Date(Number(project.deadline) * 1000),
-          fundsClaimed: project.fundsClaimed,
-        });
-      }
-
-      setProjects(projectsArray);
-    } catch (err) {
-      console.error('Failed to load projects:', err);
-    }
-  };
-
-  const loadAccounts = async () => {
-    const accs = await web3.eth.getAccounts();
-    setAccounts(accs);
-  };
-
-  useEffect(() => {
-    loadAccounts();
-    loadProjects();
-  }, []);
-
+export function ProjectState({ loading, error, refresh }) {
+  if (loading) return <div className="notice" role="status">Loading projects from Sepolia…</div>;
+  if (!error) return null;
   return (
-    <div className="container mt-4">
-      {/* Centered Heading */}
-      <h1 className="text-center mb-4"><center>All Projects</center></h1>
-
-      {/* Centered Refresh Button */}
-      <div className="d-flex justify-content-center mb-4"><center>
-        <button onClick={loadProjects} className="btn btn-primary">
-          Refresh Projects
-        </button>
-        </center>
-      </div>
-      <br />
-      <br />
-
-      {projects.length === 0 ? (
-        <div className="alert alert-info text-center">No projects found.</div>
-      ) : (
-        <div className="row">
-          {projects.map((project) => {
-            const isCreator = accounts.length > 0 && project.creator === accounts[0].toLowerCase();
-            const isFundingPeriodOver = new Date() > project.deadline;
-            const isGoalMet = project.amountRaised >= project.goalAmount;
-            const isZeroRaised = project.amountRaised === 0;
-
-            return (
-              <div key={project.id} className="col-md-6 col-lg-4 mb-4">
-                <ProjectCard project={project}>
-                  <div className="button-container">
-                    {!isCreator && !isFundingPeriodOver && <FundProject projectId={project.id} />}
-                    {isCreator && isFundingPeriodOver && isGoalMet && !project.fundsClaimed && (
-                      <ClaimFunds projectId={project.id} />
-                    )}
-                    {!isCreator && isFundingPeriodOver && !isGoalMet && !isZeroRaised && (
-                      <Refund projectId={project.id} />
-                    )}
-                  </div>
-                </ProjectCard>
-              </div>
-            );
-          })}
-        </div>
-      )}
+    <div className="notice" role="alert">
+      <p>{error}</p>
+      <button className="button outline" onClick={refresh}><RefreshCw /> Retry</button>
     </div>
   );
-};
+}
 
-export default ProjectList;
+export default function ProjectList({ featured, projects, loading, error, refresh, now, account, mine }) {
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('All');
+  const [sort, setSort] = useState('Featured');
+  const query = search.trim().toLowerCase();
+  const filtered = projects.filter(project =>
+    (!mine || project.creator === account) &&
+    (status === 'All' || projectStatus(project, now) === status) &&
+    [project.title, project.description, project.creator].some(value => value.toLowerCase().includes(query))
+  );
+  if (sort === 'Oldest') filtered.reverse();
+  if (sort === 'Deadline') filtered.sort((a, b) => a.deadline - b.deadline);
+  if (sort === 'Featured') {
+    const rank = project => featuredIds.includes(project.id) ? featuredIds.indexOf(project.id) : featuredIds.length;
+    filtered.sort((a, b) => rank(a) - rank(b));
+  }
+  const visible = featured ? featuredIds.map(id => projects.find(project => project.id === id)).filter(Boolean) : filtered;
+
+  return (
+    <section className={'frame ' + (featured ? 'spotlight' : 'page')}>
+      <div className="section-header">
+        {featured ? <>
+          <h2>Project spotlight</h2>
+          <a className="text-link" href="#/explore">View all projects <ArrowRight /></a>
+        </> : <>
+          <h1>{mine ? 'My projects' : 'Explore projects'}</h1>
+          <a className="button primary" href="#/start"><Plus /> Start a project</a>
+        </>}
+      </div>
+      {!featured && <>
+        <div className="filters">
+          <label className="search">
+            <Search />
+            <input type="search" placeholder="Search projects or creators" aria-label="Search projects or creators"
+              value={search} onChange={event => setSearch(event.target.value)} />
+            {search && <button className="icon-button" onClick={() => setSearch('')} aria-label="Clear search"><X /></button>}
+          </label>
+          <select aria-label="Filter by status" value={status} onChange={event => setStatus(event.target.value)}>
+            {['All', 'Active', 'Ready to claim', 'Funded', 'Ended'].map(option =>
+              <option key={option} value={option}>{option === 'All' ? 'All statuses' : option}</option>)}
+          </select>
+          <select aria-label="Sort projects" value={sort} onChange={event => setSort(event.target.value)}>
+            <option>Featured</option><option>Newest</option><option>Oldest</option><option>Deadline</option>
+          </select>
+          <button className="icon-button refresh" aria-label="Refresh projects" disabled={loading} onClick={refresh}>
+            <RefreshCw />
+          </button>
+        </div>
+        <div className="results">
+          <span aria-live="polite">{!loading && !error && visible.length + (visible.length === 1 ? ' project' : ' projects')}</span>
+          {mine ? <a href="#/explore" className="text-link">All projects <ArrowUpRight /></a> :
+            account && <a href="#/explore?mine" className="text-link">My projects <ArrowUpRight /></a>}
+        </div>
+      </>}
+      <ProjectState loading={loading} error={error} refresh={refresh} />
+      {!loading && !error && (visible.length > 0 ?
+        <div className="project-grid">
+          {visible.map(project => <ProjectCard key={project.id} project={project} now={now} />)}
+        </div> :
+        <div className="notice">
+          <p>{mine && !account ? 'Connect your wallet to see your projects.' : 'No projects found.'}</p>
+          {(query || status !== 'All') &&
+            <button className="button outline" onClick={() => { setSearch(''); setStatus('All'); }}>Clear filters</button>}
+        </div>
+      )}
+    </section>
+  );
+}

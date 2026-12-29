@@ -1,4 +1,5 @@
-import web3 from './web3'; // Import web3
+import Web3 from 'web3';
+import web3, { sepolia } from './web3';
 
 const contractAddress = '0x5ee3a443cf4ca20f3316fd38b8b8e7d1c6dce6d0'; // Replace with your deployed contract address
 
@@ -239,6 +240,12 @@ const abi = [
 		"type": "function"
 	}
 ];
+
+export const readContract = new sepolia.eth.Contract(abi, contractAddress);
+export function walletContract(provider) {
+  const signer = new Web3(provider);
+  return new signer.eth.Contract(abi, contractAddress);
+}
 
 const contract = new web3.eth.Contract(abi, contractAddress);
 

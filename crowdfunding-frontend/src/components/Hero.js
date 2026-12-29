@@ -1,54 +1,19 @@
-import React, { useState } from 'react';
-import { useWeb3 } from '../hooks/useWeb3';
-import CreateProjectModal from './CreateProjectModal';
-import './Hero.css';
+import { ArrowUpRight, Plus } from 'lucide-react';
 
-const Hero = () => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const { account } = useWeb3();
-
-  const handleCreateClick = () => {
-    if (!account) {
-      alert('Please connect your wallet in MetaMask first');
-      return;
-    }
-    setIsModalOpen(true);
-  };
-
+export default function Hero() {
   return (
-    <>
-      <section className="hero">
-        <div className="hero-content">
-          <h1>Fuel your ideas</h1>
-          <p className="hero-text">
-            Join CrowdFunding today and be part of a community that empowers you. Create your project, 
-            connect with backers who believe in your potential, and experience the transparency 
-            and security of blockchain technology.
-          </p>
-          <p className="hero-subtext">Your journey towards success begins here.</p>
-          
-          <div className="hero-actions">
-            <button 
-              onClick={handleCreateClick}
-              className="btn btn-primary btn-large"
-            >
-              Create Project
-            </button>
-            <a href="#projects" className="btn btn-outline">
-              Browse Projects
-            </a>
-          </div>
+    <section className="hero frame">
+      <div className="hero-copy">
+        <h1>Fund ideas.<br />Build <em>together.</em></h1>
+        <p>Launch a project or back a creator with Sepolia ETH. Smart contracts handle payouts and refunds.</p>
+        <div className="actions">
+          <a className="button primary" href="#/explore">Explore projects <ArrowUpRight /></a>
+          <a className="button outline" href="#/start"><Plus /> Start a project</a>
         </div>
-      </section>
-
-      {/* Create Project Modal */}
-      {isModalOpen && (
-        <CreateProjectModal 
-          onClose={() => setIsModalOpen(false)} 
-        />
-      )}
-    </>
+      </div>
+      <div className="hero-art">
+        <img src="/launch.webp" alt="" width="1536" height="1024" fetchPriority="high" />
+      </div>
+    </section>
   );
-};
-
-export default Hero;
+}

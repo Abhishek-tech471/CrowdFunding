@@ -1,23 +1,23 @@
 import React, { useState } from 'react';
 import contract from '../utils/contract';
-import web3 from '../utils/web3';
+import { getSepoliaAccount } from '../utils/web3';
 
 const Refund = ({ projectId }) => {
   const [message, setMessage] = useState('');
 
   const handleRefund = async () => {
     try {
-      const accounts = await web3.eth.getAccounts();
+      const account = await getSepoliaAccount();
 
       // Call the refund function in the smart contract
       await contract.methods.refund(projectId).send({
-        from: accounts[0],
+        from: account,
       });
 
       setMessage('Refund successful!');
     } catch (err) {
       console.error(err);
-      setMessage('Failed to refund. Please try again.');
+      setMessage(err.message || 'Transaction failed. Please try again.');
     }
   };
 

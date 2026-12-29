@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { useWeb3 } from '../hooks/useWeb3'; // Custom hook (see step 2)
+import web3, { getSepoliaAccount } from '../utils/web3';
 import contract from '../utils/contract';
 import './CreateProjectModal.css';
 
 const CreateProjectModal = ({ onClose }) => {
-  const { web3, account } = useWeb3();
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -43,7 +42,7 @@ const CreateProjectModal = ({ onClose }) => {
       const weiAmount = web3.utils.toWei(formData.goalAmount, 'ether');
       const durationMinutes = Number(formData.durationDays) * 1440; // Convert days to minutes
 
-      // Call smart contract
+      const account = await getSepoliaAccount();
       await contract.methods
         .createProject(
           formData.title,

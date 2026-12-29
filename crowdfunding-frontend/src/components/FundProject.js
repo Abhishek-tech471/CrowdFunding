@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import contract from '../utils/contract';
-import web3 from '../utils/web3';
+import web3, { getSepoliaAccount } from '../utils/web3';
 
 const FundProject = ({ projectId }) => {
   const [amount, setAmount] = useState('');
@@ -9,12 +9,12 @@ const FundProject = ({ projectId }) => {
   const handleFund = async (e) => {
     e.preventDefault();
     try {
-      const accounts = await web3.eth.getAccounts();
+      const account = await getSepoliaAccount();
       const weiAmount = web3.utils.toWei(amount, 'ether'); // Convert ETH to Wei
 
       // Call the fundProject function in the smart contract
       await contract.methods.fundProject(projectId).send({
-        from: accounts[0],
+        from: account,
         value: weiAmount,
       });
 
@@ -22,7 +22,7 @@ const FundProject = ({ projectId }) => {
       setAmount(''); // Clear the input field
     } catch (err) {
       console.error(err);
-      setMessage('Failed to fund project. Please try again.');
+      setMessage(err.message || 'Transaction failed. Please try again.');
     }
   };
 
